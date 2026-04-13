@@ -6,7 +6,7 @@ import './Examples.css';
 
 export default function ExamplesPanel() {
   const { t } = useTranslation();
-  const { loadExample } = useStore();
+  const { loadExample, setActivePanel } = useStore();
   const [filter, setFilter] = useState<string>('all');
 
   const categories = ['all', 'basics', 'algorithms', 'advanced'] as const;
@@ -44,7 +44,7 @@ export default function ExamplesPanel() {
             <pre className="example-preview">{example.code.split('\n').slice(0, 3).join('\n')}{example.code.split('\n').length > 3 ? '\n...' : ''}</pre>
             <button
               className="example-load-btn"
-              onClick={() => loadExample(example.id)}
+              onClick={() => { loadExample(example.id); setActivePanel('none'); }}
             >
               {t('examples.load')}
             </button>

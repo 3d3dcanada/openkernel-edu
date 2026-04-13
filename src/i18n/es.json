@@ -1,4 +1,9 @@
 {
+  "splash": {
+    "tagline": "Aprende Ciencias de la Computación con Emoji",
+    "subtitle": "Sin experiencia en programación. Sin necesidad de inglés. Solo emoji.",
+    "cta": "Comenzar"
+  },
   "app": {
     "title": "OpenKernel EDU",
     "subtitle": "Aprende Ciencias de la Computación con Emoji",

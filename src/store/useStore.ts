@@ -1,4 +1,4 @@
-// OpenKernel EDU v2 - Global State Management (Zustand)
+// OpenKernel EDU v3 - Global State Management (Zustand)
 // Single source of truth for the entire application
 
 import { create } from 'zustand';
@@ -15,7 +15,7 @@ interface LessonProgress {
   completedAt?: number;
 }
 
-export type TabId = 'welcome' | 'beginner' | 'editor' | 'tutorials' | 'examples' | 'demos' | 'reference';
+export type PanelId = 'none' | 'lessons' | 'examples' | 'reference';
 
 interface AppStore {
   // Code editor
@@ -45,11 +45,7 @@ interface AppStore {
   completeStep: (lessonId: string, step: number) => void;
   completeLesson: (lessonId: string) => void;
 
-  // Welcome / Intro
-  hasSeenIntro: boolean;
-  setHasSeenIntro: (seen: boolean) => void;
-
-  // Beginner mode
+  // Beginner mode (guided overlay on editor)
   beginnerMode: boolean;
   setBeginnerMode: (on: boolean) => void;
   beginnerStep: number;
@@ -57,19 +53,21 @@ interface AppStore {
   activeWalkthroughId: string | null;
   setActiveWalkthrough: (id: string | null) => void;
 
-  // Live demos
+  // Live demos (modal overlay)
   activeDemoId: string | null;
   setActiveDemo: (id: string | null) => void;
 
-  // UI state
-  activeTab: TabId;
-  setActiveTab: (tab: TabId) => void;
+  // Splash
+  showSplash: boolean;
+  setShowSplash: (show: boolean) => void;
+
+  // UI state — single workspace, no tabs
+  activePanel: PanelId;
+  setActivePanel: (panel: PanelId) => void;
   darkMode: boolean;
   toggleDarkMode: () => void;
   language: string;
   setLanguage: (lang: string) => void;
-  sidebarOpen: boolean;
-  toggleSidebar: () => void;
   showMemoryGrid: boolean;
   toggleMemoryGrid: () => void;
 
@@ -93,7 +91,6 @@ const createInitialVM = (): VirtualMachine => new VirtualMachine();
 
 export const useStore = create<AppStore>((set, get) => {
   const vm = createInitialVM();
-  const hasSeenIntro = loadPersisted('hasSeenIntro', false);
 
   return {
     // Code editor
@@ -210,13 +207,6 @@ export const useStore = create<AppStore>((set, get) => {
       });
     },
 
-    // Welcome / Intro
-    hasSeenIntro,
-    setHasSeenIntro: (seen) => {
-      persist('hasSeenIntro', seen);
-      set({ hasSeenIntro: seen });
-    },
-
     // Beginner mode
     beginnerMode: loadPersisted('beginnerMode', false),
     setBeginnerMode: (on) => {
@@ -232,10 +222,14 @@ export const useStore = create<AppStore>((set, get) => {
     activeDemoId: null,
     setActiveDemo: (id) => set({ activeDemoId: id }),
 
-    // UI state
-    activeTab: hasSeenIntro ? 'editor' : 'welcome',
-    setActiveTab: (tab) => set({ activeTab: tab }),
-    darkMode: loadPersisted('darkMode', true),
+    // Splash (shows once per session)
+    showSplash: true,
+    setShowSplash: (show) => set({ showSplash: show }),
+
+    // UI state — single workspace
+    activePanel: 'none',
+    setActivePanel: (panel) => set({ activePanel: panel === get().activePanel ? 'none' : panel }),
+    darkMode: loadPersisted('darkMode', false),
     toggleDarkMode: () => set((s) => {
       persist('darkMode', !s.darkMode);
       return { darkMode: !s.darkMode };
@@ -245,8 +239,6 @@ export const useStore = create<AppStore>((set, get) => {
       persist('language', lang);
       set({ language: lang });
     },
-    sidebarOpen: true,
-    toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
     showMemoryGrid: false,
     toggleMemoryGrid: () => set((s) => ({ showMemoryGrid: !s.showMemoryGrid })),
 

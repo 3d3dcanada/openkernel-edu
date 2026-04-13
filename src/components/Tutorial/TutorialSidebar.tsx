@@ -7,7 +7,7 @@ import './Tutorial.css';
 
 export default function TutorialSidebar() {
   const { t } = useTranslation();
-  const { currentLessonId, setCurrentLesson, lessonProgress, setCode, completeStep } = useStore();
+  const { currentLessonId, setCurrentLesson, lessonProgress, setCode, completeStep, resetVM } = useStore();
   const [showHint, setShowHint] = useState(false);
 
   const currentLesson = LESSONS.find(l => l.id === currentLessonId);
@@ -90,7 +90,7 @@ export default function TutorialSidebar() {
               <pre className="step-code">{step.emojiCode}</pre>
               <button
                 className="try-it-btn"
-                onClick={() => setCode(step.emojiCode)}
+                onClick={() => { setCode(step.emojiCode); resetVM(); }}
               >
                 {t('tutorial.tryIt')}
               </button>

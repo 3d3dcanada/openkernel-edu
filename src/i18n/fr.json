@@ -1,4 +1,9 @@
 {
+  "splash": {
+    "tagline": "Apprenez l'Informatique avec des Emoji",
+    "subtitle": "Aucune expérience en programmation nécessaire. Pas besoin d'anglais. Juste des emoji.",
+    "cta": "Commencer"
+  },
   "app": {
     "title": "OpenKernel EDU",
     "subtitle": "Apprenez l'Informatique avec des Emoji",

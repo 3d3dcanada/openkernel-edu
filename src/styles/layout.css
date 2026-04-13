@@ -1,21 +1,24 @@
-/* OpenKernel EDU - Main Layout */
+/* OpenKernel EDU - Single Workspace Layout */
 
 /* =========== Header =========== */
 .app-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 16px;
+  padding: 0 16px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   height: 48px;
   flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  gap: 12px;
 }
 
 .app-brand {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .app-logo {
@@ -23,26 +26,57 @@
 }
 
 .app-title {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
   color: var(--accent);
   letter-spacing: -0.5px;
 }
 
-.app-subtitle {
-  font-size: 11px;
-  color: var(--text-dim);
-  display: none;
+/* =========== Header Nav =========== */
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  justify-content: center;
 }
 
-@media (min-width: 768px) {
-  .app-subtitle { display: inline; }
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.nav-btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.nav-btn.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.nav-emoji {
+  font-size: 15px;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .header-btn {
@@ -51,12 +85,12 @@
   border-radius: 6px;
   padding: 4px 10px;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
   transition: all var(--transition);
   display: flex;
   align-items: center;
-  gap: 4px;
+  min-height: 32px;
 }
 
 .header-btn:hover {
@@ -78,81 +112,36 @@
   color: var(--text);
   font-size: 12px;
   cursor: pointer;
+  min-height: 32px;
 }
 
-/* =========== Tab Navigation =========== */
-.tab-nav {
-  display: flex;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-  overflow-x: auto;
-}
-
-.tab-btn {
-  padding: 8px 16px;
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--text-dim);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all var(--transition);
-  white-space: nowrap;
-}
-
-.tab-btn:hover {
-  color: var(--text);
-  background: var(--hover);
-}
-
-.tab-btn.active {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
-}
-
-/* =========== Main Layout =========== */
-.app-main {
+/* =========== Single Workspace =========== */
+.workspace {
   display: flex;
   flex: 1;
   overflow: hidden;
-  height: calc(100vh - 96px);
+  height: calc(100vh - 48px);
 }
 
-.app-main-fullscreen {
-  justify-content: center;
-  overflow-y: auto;
-}
-
-.tab-emoji {
-  font-size: 14px;
-}
-
-/* Sidebar */
-.app-sidebar {
+/* Left Panel (Lessons / Examples / Reference) */
+.workspace-panel {
   width: 320px;
   border-right: 1px solid var(--border);
   background: var(--surface);
   overflow-y: auto;
   padding: 12px;
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
 }
 
-.app-sidebar.collapsed {
-  width: 0;
-  padding: 0;
-  overflow: hidden;
-}
-
-/* Center: Editor */
-.app-center {
+/* Center: Editor + Controls + Console */
+.workspace-center {
   flex: 1;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   min-width: 0;
+  padding: 10px;
+  gap: 8px;
 }
 
 .editor-wrapper {
@@ -160,11 +149,12 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 
-/* Right Panel: Visualizer */
-.app-right {
-  width: 280px;
+/* Right Panel: CPU + Memory */
+.workspace-right {
+  width: 260px;
   border-left: 1px solid var(--border);
   background: var(--surface);
   overflow-y: auto;
@@ -175,48 +165,141 @@
   gap: 12px;
 }
 
+/* =========== Overlay (Demo Picker) =========== */
+.overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.overlay-content {
+  background: var(--surface);
+  border-radius: 16px;
+  max-width: 800px;
+  width: 90vw;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.overlay-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.overlay-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.overlay-close {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.15s;
+}
+
+.overlay-close:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
 /* =========== Responsive =========== */
 @media (max-width: 1024px) {
-  .app-sidebar {
-    width: 260px;
-  }
-  .app-right {
-    width: 240px;
-  }
+  .workspace-panel { width: 280px; }
+  .workspace-right { width: 220px; }
+  .nav-label { display: none; }
 }
 
 @media (max-width: 768px) {
-  .app-main {
-    flex-direction: column;
-    height: auto;
+  .app-header {
+    padding: 0 10px;
+    gap: 8px;
   }
 
-  .app-sidebar {
+  .app-title { display: none; }
+  .nav-label { display: none; }
+
+  .nav-btn {
+    padding: 6px 8px;
+    min-height: 36px;
+  }
+
+  .header-btn {
+    min-height: 36px;
+    padding: 6px 8px;
+  }
+
+  .workspace {
+    flex-direction: column;
+    height: calc(100vh - 48px);
+  }
+
+  .workspace-panel {
     width: 100%;
-    max-height: 40vh;
+    max-height: 35vh;
     border-right: none;
     border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
   }
 
-  .app-sidebar.collapsed {
-    max-height: 0;
+  .workspace-center {
+    flex: 1;
+    min-height: 0;
   }
 
-  .app-right {
+  .workspace-right {
     width: 100%;
     border-left: none;
     border-top: 1px solid var(--border);
-    max-height: 300px;
+    max-height: 200px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+
+  .overlay-content {
+    width: 95vw;
+    max-height: 90vh;
+    border-radius: 12px;
   }
 }
 
+@media (max-width: 480px) {
+  .header-nav {
+    gap: 2px;
+  }
+
+  .nav-btn {
+    padding: 4px 6px;
+    font-size: 16px;
+  }
+
+  .nav-emoji { font-size: 18px; }
+
+  .lang-select { display: none; }
+}
+
 /* =========== RTL Support (Arabic) =========== */
-[dir="rtl"] .app-sidebar {
+[dir="rtl"] .workspace-panel {
   border-right: none;
   border-left: 1px solid var(--border);
 }
 
-[dir="rtl"] .app-right {
+[dir="rtl"] .workspace-right {
   border-left: none;
   border-right: 1px solid var(--border);
 }

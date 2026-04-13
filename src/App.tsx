@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useStore, TabId } from './store/useStore';
-import Welcome from './components/Welcome/Welcome';
-import BeginnerMode from './components/BeginnerMode/BeginnerMode';
+import { useStore, PanelId } from './store/useStore';
+import Splash from './components/Splash/Splash';
 import CodeEditor from './components/CodeEditor/CodeEditor';
 import CPUView from './components/Visualizer/CPUView';
 import MemoryGrid from './components/Visualizer/MemoryGrid';
@@ -17,28 +16,21 @@ import { SUPPORTED_LANGUAGES } from './i18n';
 import './styles/globals.css';
 import './styles/layout.css';
 
-const TAB_CONFIG: { id: TabId; emoji: string; labelKey: string }[] = [
-  { id: 'welcome', emoji: '\u{1F3E0}', labelKey: 'nav.welcome' },
-  { id: 'beginner', emoji: '\u{1F31F}', labelKey: 'nav.beginner' },
-  { id: 'editor', emoji: '\u{270F}\uFE0F', labelKey: 'nav.editor' },
-  { id: 'tutorials', emoji: '\u{1F4DA}', labelKey: 'nav.tutorials' },
+const PANEL_CONFIG: { id: PanelId; emoji: string; labelKey: string }[] = [
+  { id: 'lessons', emoji: '\u{1F4DA}', labelKey: 'nav.tutorials' },
   { id: 'examples', emoji: '\u{1F4CB}', labelKey: 'nav.examples' },
-  { id: 'demos', emoji: '\u{1F680}', labelKey: 'nav.demos' },
   { id: 'reference', emoji: '\u{1F4D6}', labelKey: 'nav.reference' },
 ];
-
-const FULLSCREEN_TABS = new Set<TabId>(['welcome', 'beginner', 'demos']);
-const SIDEBAR_TABS = new Set<TabId>(['tutorials', 'examples', 'reference']);
 
 function App() {
   const { t, i18n } = useTranslation();
   const {
-    activeTab, setActiveTab,
+    showSplash,
+    activePanel, setActivePanel,
     darkMode, toggleDarkMode,
     language, setLanguage,
-    sidebarOpen, toggleSidebar,
     showMemoryGrid, toggleMemoryGrid,
-    activeDemoId,
+    activeDemoId, setActiveDemo,
   } = useStore();
 
   useEffect(() => {
@@ -50,48 +42,59 @@ function App() {
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
   }, [language, i18n]);
 
-  const renderSidebarContent = () => {
-    switch (activeTab) {
-      case 'tutorials': return <TutorialSidebar />;
+  const renderPanelContent = () => {
+    switch (activePanel) {
+      case 'lessons': return <TutorialSidebar />;
       case 'examples': return <ExamplesPanel />;
       case 'reference': return <OpcodeReference />;
       default: return null;
     }
   };
 
-  const isFullscreen = FULLSCREEN_TABS.has(activeTab);
-  const hasSidebar = SIDEBAR_TABS.has(activeTab);
+  const showDemoPicker = activeDemoId === '__picker__';
 
   return (
     <div className="app">
+      {/* Splash Screen */}
+      {showSplash && <Splash />}
+
       {/* Header */}
       <header className="app-header" role="banner">
         <div className="app-brand">
           <span className="app-logo" role="img" aria-label="OpenKernel EDU">&#128218;</span>
-          <span className="app-title">{t('app.title')}</span>
-          <span className="app-subtitle">{t('app.subtitle')}</span>
+          <span className="app-title">OpenKernel EDU</span>
         </div>
 
-        <div className="header-actions">
-          {!isFullscreen && (
-            <>
-              <button
-                className="header-btn"
-                onClick={toggleSidebar}
-                aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-              >
-                {sidebarOpen ? '\u25C0' : '\u25B6'}
-              </button>
+        <nav className="header-nav" aria-label="Panels">
+          {PANEL_CONFIG.map(panel => (
+            <button
+              key={panel.id}
+              className={`nav-btn ${activePanel === panel.id ? 'active' : ''}`}
+              onClick={() => setActivePanel(panel.id)}
+              aria-pressed={activePanel === panel.id}
+            >
+              <span className="nav-emoji" aria-hidden="true">{panel.emoji}</span>
+              <span className="nav-label">{t(panel.labelKey)}</span>
+            </button>
+          ))}
+          <button
+            className={`nav-btn ${showDemoPicker ? 'active' : ''}`}
+            onClick={() => setActiveDemo(showDemoPicker ? null : '__picker__')}
+            aria-pressed={showDemoPicker}
+          >
+            <span className="nav-emoji" aria-hidden="true">&#128640;</span>
+            <span className="nav-label">{t('nav.demos')}</span>
+          </button>
+        </nav>
 
-              <button
-                className={`header-btn ${showMemoryGrid ? 'active' : ''}`}
-                onClick={toggleMemoryGrid}
-                aria-label="Toggle memory grid"
-              >
-                &#128190;
-              </button>
-            </>
-          )}
+        <div className="header-actions">
+          <button
+            className={`header-btn ${showMemoryGrid ? 'active' : ''}`}
+            onClick={toggleMemoryGrid}
+            aria-label="Toggle memory grid"
+          >
+            &#128190;
+          </button>
 
           <button
             className="header-btn"
@@ -116,53 +119,43 @@ function App() {
         </div>
       </header>
 
-      {/* Tab Navigation */}
-      <nav className="tab-nav" role="tablist" aria-label="Main navigation">
-        {TAB_CONFIG.map(tab => (
-          <button
-            key={tab.id}
-            className={`tab-btn ${activeTab === tab.id ? 'active' : ''}`}
-            onClick={() => setActiveTab(tab.id)}
-            role="tab"
-            aria-selected={activeTab === tab.id}
-          >
-            <span className="tab-emoji" aria-hidden="true">{tab.emoji}</span> {t(tab.labelKey)}
-          </button>
-        ))}
-      </nav>
-
-      {/* Main Content */}
-      {isFullscreen ? (
-        <main className="app-main app-main-fullscreen">
-          {activeTab === 'welcome' && <Welcome />}
-          {activeTab === 'beginner' && <BeginnerMode />}
-          {activeTab === 'demos' && <DemosPanel />}
-        </main>
-      ) : (
-        <main className="app-main">
-          {sidebarOpen && hasSidebar && (
-            <aside className="app-sidebar" role="complementary" aria-label="Sidebar">
-              {renderSidebarContent()}
-            </aside>
-          )}
-
-          <div className="app-center">
-            <Controls />
-            <div className="editor-wrapper">
-              <CodeEditor />
-            </div>
-            <OutputConsole />
-          </div>
-
-          <aside className="app-right" role="complementary" aria-label="CPU and Memory visualizer">
-            <CPUView />
-            {showMemoryGrid && <MemoryGrid />}
+      {/* Single Workspace */}
+      <main className="workspace">
+        {activePanel !== 'none' && (
+          <aside className="workspace-panel" role="complementary" aria-label="Side panel">
+            {renderPanelContent()}
           </aside>
-        </main>
+        )}
+
+        <div className="workspace-center">
+          <Controls />
+          <div className="editor-wrapper">
+            <CodeEditor />
+          </div>
+          <OutputConsole />
+        </div>
+
+        <aside className="workspace-right" role="complementary" aria-label="CPU and Memory visualizer">
+          <CPUView />
+          {showMemoryGrid && <MemoryGrid />}
+        </aside>
+      </main>
+
+      {/* Demo Picker Overlay */}
+      {showDemoPicker && (
+        <div className="overlay-backdrop" onClick={() => setActiveDemo(null)}>
+          <div className="overlay-content" onClick={e => e.stopPropagation()}>
+            <div className="overlay-header">
+              <h2>{t('demos.title')}</h2>
+              <button className="overlay-close" onClick={() => setActiveDemo(null)}>&#10005;</button>
+            </div>
+            <DemosPanel />
+          </div>
+        </div>
       )}
 
       {/* Demo Viewer Overlay */}
-      {activeDemoId && <DemoViewer />}
+      {activeDemoId && activeDemoId !== '__picker__' && <DemoViewer />}
     </div>
   );
 }

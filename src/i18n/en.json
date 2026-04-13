@@ -4,6 +4,11 @@
     "subtitle": "Learn Computer Science with Emoji",
     "tagline": "The world's most accessible CS education platform"
   },
+  "splash": {
+    "tagline": "Learn Computer Science with Emoji",
+    "subtitle": "No programming experience needed. No English required. Just emoji.",
+    "cta": "Start Now"
+  },
   "nav": {
     "welcome": "Home",
     "beginner": "Beginner",

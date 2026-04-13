@@ -7,7 +7,7 @@ import './Reference.css';
 
 export default function OpcodeReference() {
   const { t } = useTranslation();
-  const { setCode } = useStore();
+  const { setCode, resetVM, setActivePanel } = useStore();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   const filteredCategories = selectedCategory
@@ -57,7 +57,11 @@ export default function OpcodeReference() {
                       className="opcode-try"
                       onClick={() => {
                         const example = getQuickExample(opcode);
-                        if (example) setCode(example);
+                        if (example) {
+                          setCode(example);
+                          resetVM();
+                          setActivePanel('none');
+                        }
                       }}
                       title="Try it"
                     >

@@ -1,4 +1,9 @@
 {
+  "splash": {
+    "tagline": "用表情符号学习计算机科学",
+    "subtitle": "无需编程经验。无需英语。只需表情符号。",
+    "cta": "立即开始"
+  },
   "app": {
     "title": "OpenKernel EDU",
     "subtitle": "用表情符号学习计算机科学",

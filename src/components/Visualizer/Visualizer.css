@@ -1,8 +1,9 @@
 .cpu-view, .memory-grid-container {
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px;
+  border-radius: 12px;
+  padding: 14px;
   background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 
 .panel-title {
@@ -25,7 +26,7 @@
   flex-direction: column;
   align-items: center;
   padding: 8px 4px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
   transition: all 0.2s;
@@ -33,6 +34,7 @@
 
 .register-cell.register-active {
   border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-dim);
 }
 
 .register-name {

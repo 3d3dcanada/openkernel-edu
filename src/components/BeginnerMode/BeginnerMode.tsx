@@ -19,7 +19,6 @@ export default function BeginnerMode() {
     activeWalkthroughId, setActiveWalkthrough,
     beginnerStep, setBeginnerStep,
     setCode, runProgram, resetVM, vmState,
-    setActiveTab,
   } = useStore();
 
   const [codeLines, setCodeLines] = useState<string[]>([]);
@@ -211,19 +210,17 @@ export default function BeginnerMode() {
           <h3>{t('beginner.celebration')}</h3>
           <p>{t(step.explanationKey)}</p>
           <div className="celebration-actions">
-            {beginnerStep < WALKTHROUGHS.length * 10 && (
-              <button className="welcome-btn primary" onClick={() => {
-                const currentIdx = WALKTHROUGHS.findIndex(w => w.id === activeWalkthroughId);
-                if (currentIdx < WALKTHROUGHS.length - 1) {
+            {(() => {
+              const currentIdx = WALKTHROUGHS.findIndex(w => w.id === activeWalkthroughId);
+              return currentIdx < WALKTHROUGHS.length - 1 ? (
+                <button className="btn btn-primary" onClick={() => {
                   setActiveWalkthrough(WALKTHROUGHS[currentIdx + 1].id);
-                } else {
-                  setActiveWalkthrough(null);
-                }
-              }}>
-                {t('beginner.next_walkthrough')}
-              </button>
-            )}
-            <button className="welcome-btn secondary" onClick={() => setActiveTab('editor')}>
+                }}>
+                  {t('beginner.next_walkthrough')}
+                </button>
+              ) : null;
+            })()}
+            <button className="btn" onClick={() => setActiveWalkthrough(null)}>
               {t('beginner.go_editor')}
             </button>
           </div>
